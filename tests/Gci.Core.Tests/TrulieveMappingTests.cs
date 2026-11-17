@@ -55,4 +55,21 @@ public class TrulieveMappingTests
         Assert.Equal(new[] { "0008919895", "0008957623" }, item.Batches!.Keys.Order());
         Assert.Equal("https://www.trulieve.com/product/momenta-rso-syringe-126710?store=marietta&state=georgia", item.Url);
     }
+
+    // From the live Georgia store list (2026-11-17).
+    [Theory]
+    [InlineData("gainesville_rx_ga", "Riverside Pharmacy Partner", "/dispensaries/georgia/riverside-pharmacy-partner",
+                "https://www.trulieve.com/dispensaries/georgia/riverside-pharmacy-partner", true)]
+    [InlineData("dunwoody_ga", "Dunwoody", "/dispensaries/georgia/dunwoody", "https://www.trulieve.com/dispensaries/georgia/dunwoody", false)]
+    [InlineData("dunwoody_ga", "Dunwoody", "", "https://www.trulieve.com/dispensaries/georgia/dunwoody", false)]
+    public void Store_page_comes_from_the_map_pin_and_pharmacy_partners_are_flagged(
+        string code, string name, string mapPin, string menuUrl, bool pharmacy)
+    {
+        using var http = new ProviderHttp("test", new HttpClientHandler());
+        var json = new JsonObject { ["code"] = code, ["name"] = name, ["city"] = "Gainesville", ["map_pin_url"] = mapPin };
+        var store = new TrulieveProvider(http, new TrulieveConfig()).FromStateStore(json);
+
+        Assert.Equal(menuUrl, store.MenuUrl);
+        Assert.Equal(pharmacy, store.IsPharmacyPartner);
+    }
 }

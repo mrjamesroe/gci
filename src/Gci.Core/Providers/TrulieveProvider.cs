@@ -50,7 +50,7 @@ public sealed partial class TrulieveProvider(ProviderHttp http, TrulieveConfig c
                 var data = JsonNode.Parse(match.Groups[1].Value);
                 var stores = data?["props"]?["pageProps"].Arr("stateStores")
                     .Where(s => s.Bool("is_active") && !s.Bool("non_shop_store") && !s.Bool("coming_soon"))
-                    .Select(s => Build(s.Str("code")!, s.Str("name"), s.Str("city"), s.Str("address"), s.Str("phone")))
+                    .Select(FromStateStore)
                     .ToList();
                 if (stores is { Count: > 0 }) return stores;
             }
@@ -63,7 +63,10 @@ public sealed partial class TrulieveProvider(ProviderHttp http, TrulieveConfig c
         return config.FallbackStores.Select(s => Build(s.Id, s.Name, s.City, s.Address, s.Phone)).ToList();
     }
 
-    private StoreInfo Build(string code, string? name, string? city, string? address, string? phone) => new()
+    internal StoreInfo FromStateStore(JsonNode? s) =>
+        Build(s.Str("code")!, s.Str("name"), s.Str("city"), s.Str("address"), s.Str("phone"), s.Str("map_pin_url"));
+
+    private StoreInfo Build(string code, string? name, string? city, string? address, string? phone, string? pagePath = null) => new()
     {
         Key = $"trulieve:{code}",
         Provider = ProviderKind.Trulieve,
@@ -73,7 +76,13 @@ public sealed partial class TrulieveProvider(ProviderHttp http, TrulieveConfig c
         City = city,
         Address = address,
         Phone = phone,
-        MenuUrl = $"{config.BaseUrl}/dispensaries/{config.StateSlug}/{code.Replace("_ga", "")}",
+        // Independent pharmacies that sell Trulieve's menu ("Riverside Pharmacy Partner") are listed with its dispensaries.
+        IsPharmacyPartner = name?.Contains("Pharmacy Partner", StringComparison.OrdinalIgnoreCase) == true,
+        // map_pin_url is the store's own page. The code only matches it for Trulieve's dispensaries
+        // (gainesville_rx_ga's page is /riverside-pharmacy-partner).
+        MenuUrl = pagePath?.Trim() is ['/', ..] path
+            ? config.BaseUrl + path
+            : $"{config.BaseUrl}/dispensaries/{config.StateSlug}/{code.Replace("_ga", "")}",
     };
 
     public async Task<IReadOnlyList<InventoryItem>> FetchInventoryAsync(StoreInfo store, CancellationToken ct)
