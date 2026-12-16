@@ -72,6 +72,15 @@
     "menuUrl": "https://shop.botanicalsciences.com/products?store=chamblee"
   },
   {
+    "key": "mosaic:1bc0384e-79cc-491d-ba1e-5f77c3f8b5cc",
+    "provider": "Mosaic",
+    "operator": "Botanical Sciences",
+    "name": "Lacey\u0027s Marietta Pharmacy - Marietta",
+    "city": "Marietta",
+    "pharmacy": true,
+    "menuUrl": "https://shop.botanicalsciences.com/products?store=lacey-s-marietta-pharmacy-marietta"
+  },
+  {
     "key": "mosaic:299d18ff-e88b-4714-aac8-b0523f1219cc",
     "provider": "Mosaic",
     "operator": "Botanical Sciences",
@@ -79,6 +88,15 @@
     "city": "Fitzgerald",
     "pharmacy": true,
     "menuUrl": "https://shop.botanicalsciences.com/products?store=colony-discount-drugs-fitzgerald"
+  },
+  {
+    "key": "mosaic:2b7c56c8-490a-415b-bbde-318f9a67a0ac",
+    "provider": "Mosaic",
+    "operator": "Botanical Sciences",
+    "name": "Barnes Pharmacy - Baxley",
+    "city": "Baxley",
+    "pharmacy": true,
+    "menuUrl": "https://shop.botanicalsciences.com/products?store=barnes-pharmacy-baxley"
   },
   {
     "key": "mosaic:2edffbaf-eee4-4570-aa36-4c0d2a460cf9",
@@ -133,6 +151,15 @@
     "city": "Flowery Branch",
     "pharmacy": true,
     "menuUrl": "https://shop.botanicalsciences.com/products?store=citizens-pharmacy-flowery-branch"
+  },
+  {
+    "key": "mosaic:4c27f3b7-8124-4f0a-b5b6-98fc865050b7",
+    "provider": "Mosaic",
+    "operator": "Botanical Sciences",
+    "name": "Wyatts Pharmacy - Lithia Springs",
+    "city": "Lithia Springs",
+    "pharmacy": true,
+    "menuUrl": "https://shop.botanicalsciences.com/products?store=wyatts-pharmacy-lithia-springs"
   },
   {
     "key": "mosaic:56ddb234-34d3-4825-b994-c0dbb51b2620",
@@ -367,6 +394,15 @@
     "city": "Evans",
     "pharmacy": false,
     "menuUrl": "https://www.trulieve.com/dispensaries/georgia/evans"
+  },
+  {
+    "key": "trulieve:gainesville_rx_ga",
+    "provider": "Trulieve",
+    "operator": "Trulieve",
+    "name": "Riverside Pharmacy Partner",
+    "city": "Gainesville",
+    "pharmacy": true,
+    "menuUrl": "https://www.trulieve.com/dispensaries/georgia/riverside-pharmacy-partner"
   },
   {
     "key": "trulieve:macon",
