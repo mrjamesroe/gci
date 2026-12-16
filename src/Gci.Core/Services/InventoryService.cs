@@ -97,6 +97,11 @@ public sealed class InventoryService : IDisposable
             {
                 return (p.Kind, Stores: (IReadOnlyList<StoreInfo>?)await p.DiscoverStoresAsync(ct));
             }
+            catch (StoreListUnavailableException ex) when (!ct.IsCancellationRequested)
+            {
+                // Quietly, as before: the stores already known (or the built-in list on a first run) keep working.
+                return (p.Kind, Stores: _stores.Any(s => s.Provider == p.Kind) ? null : ex.Fallback);
+            }
             catch (Exception ex) when (!ct.IsCancellationRequested)
             {
                 errors.Add($"{p.Kind}: {ex.Message}");

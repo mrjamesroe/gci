@@ -60,7 +60,8 @@ public sealed partial class TrulieveProvider(ProviderHttp http, TrulieveConfig c
             // Fall through to the configured list.
         }
 
-        return config.FallbackStores.Select(s => Build(s.Id, s.Name, s.City, s.Address, s.Phone)).ToList();
+        throw new StoreListUnavailableException(
+            config.FallbackStores.Select(s => Build(s.Id, s.Name, s.City, s.Address, s.Phone)).ToList());
     }
 
     internal StoreInfo FromStateStore(JsonNode? s) =>

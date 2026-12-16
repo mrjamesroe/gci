@@ -12,6 +12,16 @@ public interface IInventoryProvider
     Task<IReadOnlyList<InventoryItem>> FetchInventoryAsync(StoreInfo store, CancellationToken ct);
 }
 
+/// <summary>
+/// The live store list couldn't be read. <see cref="Fallback"/> is the provider's built-in list, which may be missing
+/// stores that opened since, so it's only used when no stores are known yet.
+/// </summary>
+public sealed class StoreListUnavailableException(IReadOnlyList<StoreInfo> fallback)
+    : Exception("The store list couldn't be read.")
+{
+    public IReadOnlyList<StoreInfo> Fallback { get; } = fallback;
+}
+
 /// <summary>Forgiving accessors for loosely-typed provider JSON.</summary>
 internal static class Json
 {
