@@ -9,6 +9,13 @@ The web app at [gcimenu.com](https://gcimenu.com) updates continuously; see
 
 ---
 
+## 1.6.10 — December 16, 2026
+
+- **Riverside Pharmacy Partner** (Trulieve, Gainesville) is now listed as a partner pharmacy, and its store link opens
+  its real page instead of a missing one.
+- GCI no longer announces Riverside as a "New store found" again every few days. When Trulieve's store list briefly
+  fails to load, GCI keeps monitoring the stores it already knows instead of dropping the newest ones.
+
 ## 1.6.9 — October 22, 2026
 
 - **Inventory: Brand and Strain type filters**, next to the store picker. Pick a brand to see only its products, and
