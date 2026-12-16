@@ -1,7 +1,8 @@
 name: Store audit
 
 # Weekly check for Georgia dispensaries GCI doesn't yet track. It runs the same discovery the app does and diffs the
-# live store list against a committed snapshot; any additions or removals open a GitHub issue to roll into a release.
+# live store list against a committed snapshot; any additions or removals are reported in the run's summary page
+# (with a warning annotation on the run) so they can be added to the web app's store locations.
 # It also doubles as a scraper-health monitor: if a provider's discovery breaks, its stores show up as "removed".
 # Report-only — discovery warnings never fail the run, and the snapshot is only advanced when the result looks healthy.
 on:
@@ -11,7 +12,6 @@ on:
 
 permissions:
   contents: write   # commit the updated snapshot
-  issues: write     # open the audit issue
 
 concurrency:
   group: store-audit
@@ -21,7 +21,6 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     env:
-      GH_TOKEN: ${{ github.token }}
       SNAP: .github/store-audit/snapshot.json
     steps:
       - uses: actions/checkout@v7
@@ -50,7 +49,7 @@ jobs:
             git config user.name  "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add "$SNAP"
-            git commit -m "chore: seed store-audit snapshot [skip ci]"
+            git commit -m "chore: seed store-audit snapshot"
             git push
             echo "Baseline snapshot created; no diff on first run."
             echo "skip=1" >> "$GITHUB_ENV"
@@ -74,7 +73,7 @@ jobs:
           fi
 
           # If discovery returned far fewer stores than we know about, treat it as a probable discovery failure:
-          # still raise an issue, but DON'T bake the shrunken list into the snapshot.
+          # still report it, but DON'T bake the shrunken list into the snapshot.
           healthy=1
           if [ "$cur_n" -lt $(( old_n / 2 )) ]; then healthy=0; fi
 
@@ -83,6 +82,8 @@ jobs:
             done; }
 
           {
+            echo "## Store audit: $add_n new, $rem_n removed"
+            echo
             echo "The weekly store audit found changes between the live discovery and the committed snapshot."
             echo
             if [ "$healthy" -eq 0 ]; then
@@ -91,7 +92,7 @@ jobs:
             fi
             if [ "$add_n" -gt 0 ]; then
               echo "### ➕ New stores ($add_n)"
-              echo "Add to \`src/Gci.Core/providers.default.json\` (or confirm auto-discovery handles them), then roll into a release."
+              echo "The apps discover these on their own. Add each one's location to \`STORE_GEO\` in gci-backend's \`web/index.html\` so **Near me** can place it, and redeploy the web app to generate its store page."
               echo
               line current.json < added.keys
               echo
@@ -105,20 +106,18 @@ jobs:
             fi
             echo "---"
             echo "Reminder: this only sees platforms GCI already reads. Also check the [GA Access to Medical Cannabis Commission](https://gmcc.ga.gov) list for brand-new licensees, and the Fine Fettle / True Bliss / Treevana locator pages."
-            echo
-            echo "_Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}_"
-          } > issue.md
+          } > report.md
 
-          gh label create store-audit --color 1f6feb --description "Automated store discovery audit" 2>/dev/null || true
-          title="Store audit: $add_n new, $rem_n removed ($(date -u +%Y-%m-%d))"
-          gh issue create --title "$title" --body-file issue.md --label store-audit
+          # Issues are turned off for this repo, so the report goes on the run's summary page.
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning title=Store audit::$add_n new, $rem_n removed. See the run summary for the list."
 
           if [ "$healthy" -eq 1 ]; then
             cp current.json "$SNAP"
             git config user.name  "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add "$SNAP"
-            git commit -m "chore: update store-audit snapshot [skip ci]"
+            git commit -m "chore: update store-audit snapshot"
             git push
           else
             echo "Snapshot left unchanged pending review of the possible discovery failure."
